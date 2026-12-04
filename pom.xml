@@ -13,7 +13,7 @@
 
   <groupId>io.github.hugodavidrs</groupId>
   <artifactId>turnos-api</artifactId>
-  <version>0.1.0-SNAPSHOT</version>
+  <version>0.1.0</version>
   <name>turnos-api</name>
   <description>API REST para agendar citas con profesionales, sin empalmes.</description>
   <url>https://github.com/HugoDavidRS/turnos-api</url>
