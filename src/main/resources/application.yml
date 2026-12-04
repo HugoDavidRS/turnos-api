@@ -34,3 +34,7 @@ management:
       probes:
         enabled: true
 
+turnos:
+  zone: America/Mexico_City
+  min-notice: 1h
+  max-days-ahead: 60
