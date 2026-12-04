@@ -4,6 +4,20 @@ Todos los cambios relevantes de este proyecto se documentan aquí.
 El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/)
 y el proyecto usa [versionado semántico](https://semver.org/lang/es/).
 
+## [1.0.0] - 2026-12-04
+
+### Agregado
+- `Dockerfile` multi-etapa (JRE 21 Alpine, usuario sin privilegios, capas de Spring Boot,
+  `HEALTHCHECK`) y `docker-compose.yml` con PostgreSQL 17.
+- Publicación de la imagen en GHCR y del jar en cada release; la CI construye la imagen en
+  cada PR.
+- Swagger UI agrupado por áreas con resúmenes en español y respuestas de error documentadas.
+- README con capturas, diagrama de concurrencia y `requests.http`.
+
+### Cambiado
+- Los datos de ejemplo pasan a ser una migración repetible e idempotente
+  (`R__datos_demo.sql`) para no bloquear migraciones futuras.
+
 ## [0.3.0] - 2026-12-04
 
 ### Agregado
@@ -46,6 +60,7 @@ y el proyecto usa [versionado semántico](https://semver.org/lang/es/).
 - Perfil `demo` con profesionales y cuentas de ejemplo.
 - Pruebas con PostgreSQL real vía Testcontainers.
 
+[1.0.0]: https://github.com/HugoDavidRS/turnos-api/releases/tag/v1.0.0
 [0.3.0]: https://github.com/HugoDavidRS/turnos-api/releases/tag/v0.3.0
 [0.2.0]: https://github.com/HugoDavidRS/turnos-api/releases/tag/v0.2.0
 [0.1.0]: https://github.com/HugoDavidRS/turnos-api/releases/tag/v0.1.0
