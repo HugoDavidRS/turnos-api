@@ -1,7 +1,7 @@
 # syntax=docker/dockerfile:1
 
 # ---- 1. Compilar ----------------------------------------------------------
-FROM eclipse-temurin:21-jdk AS build
+FROM eclipse-temurin:24-jdk AS build
 WORKDIR /src
 # Primero solo el pom y el wrapper: la capa de dependencias se reutiliza
 # mientras no cambie el pom.
@@ -13,7 +13,7 @@ RUN --mount=type=cache,target=/root/.m2 ./mvnw -B -ntp package -DskipTests \
     && java -Djarmode=tools -jar target/turnos-api-*.jar extract --layers --launcher --destination /app
 
 # ---- 2. Ejecutar ----------------------------------------------------------
-FROM eclipse-temurin:21-jre-alpine
+FROM eclipse-temurin:25-jre-alpine
 RUN addgroup -S turnos && adduser -S turnos -G turnos
 WORKDIR /app
 # Capas de Spring Boot de la menos a la más cambiante: una nueva versión
