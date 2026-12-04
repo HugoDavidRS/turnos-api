@@ -1,0 +1,32 @@
+### Peticiones de ejemplo para el cliente HTTP de IntelliJ o la extensión REST Client de VS Code.
+### Requiere la API corriendo con el perfil demo (docker compose up).
+@api = http://localhost:8080
+
+### 1. Profesionales
+GET {{api}}/api/v1/professionals
+
+### 2. Huecos libres de la Dra. Ana Torres (cambia la fecha por un día hábil próximo)
+GET {{api}}/api/v1/professionals/1/availability?date=2026-12-07
+
+### 3. Iniciar sesión como paciente
+# @name login
+POST {{api}}/api/v1/auth/login
+Content-Type: application/json
+
+{"email": "sofia@ejemplo.com", "password": "demo1234"}
+
+### 4. Reservar el primer hueco
+# @name reserva
+POST {{api}}/api/v1/appointments
+Authorization: Bearer {{login.response.body.accessToken}}
+Content-Type: application/json
+
+{"professionalId": 1, "start": "2026-12-07T09:00:00-06:00", "reason": "Plan de alimentación"}
+
+### 5. Mis citas
+GET {{api}}/api/v1/appointments/mine
+Authorization: Bearer {{login.response.body.accessToken}}
+
+### 6. Cancelar
+POST {{api}}/api/v1/appointments/{{reserva.response.body.id}}/cancel
+Authorization: Bearer {{login.response.body.accessToken}}
