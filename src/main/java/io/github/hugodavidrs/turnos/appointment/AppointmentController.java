@@ -7,6 +7,8 @@ import java.util.List;
 import io.github.hugodavidrs.turnos.auth.CurrentUser;
 import io.github.hugodavidrs.turnos.common.PageResponse;
 import io.github.hugodavidrs.turnos.common.TurnosProperties;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
@@ -24,6 +26,7 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 @RestController
+@Tag(name = "Citas", description = "Reservar, consultar, cancelar y registrar asistencia")
 class AppointmentController {
 
     private final AppointmentService service;
@@ -34,6 +37,7 @@ class AppointmentController {
         this.props = props;
     }
 
+    @Operation(summary = "Reservar un hueco (PATIENT)")
     @PostMapping("/api/v1/appointments")
     @PreAuthorize("hasRole('PATIENT')")
     ResponseEntity<AppointmentResponse> book(@Valid @RequestBody AppointmentRequests.Book req,
@@ -42,6 +46,7 @@ class AppointmentController {
         return ResponseEntity.created(URI.create("/api/v1/appointments/" + a.getId())).body(view(a));
     }
 
+    @Operation(summary = "Mis citas")
     @GetMapping("/api/v1/appointments/mine")
     PageResponse<AppointmentResponse> mine(@RequestParam(required = false) AppointmentStatus status,
             @PageableDefault(size = 20, sort = "startsAt", direction = Sort.Direction.DESC) Pageable pageable,
@@ -49,16 +54,19 @@ class AppointmentController {
         return PageResponse.of(service.mine(CurrentUser.from(jwt), status, pageable), this::view);
     }
 
+    @Operation(summary = "Ver una cita")
     @GetMapping("/api/v1/appointments/{id}")
     AppointmentResponse get(@PathVariable long id, @AuthenticationPrincipal Jwt jwt) {
         return view(service.get(id, CurrentUser.from(jwt)));
     }
 
+    @Operation(summary = "Cancelar una cita")
     @PostMapping("/api/v1/appointments/{id}/cancel")
     AppointmentResponse cancel(@PathVariable long id, @AuthenticationPrincipal Jwt jwt) {
         return view(service.cancel(id, CurrentUser.from(jwt)));
     }
 
+    @Operation(summary = "Registrar asistencia (PROFESSIONAL o ADMIN)")
     @PostMapping("/api/v1/appointments/{id}/attendance")
     @PreAuthorize("hasAnyRole('PROFESSIONAL', 'ADMIN')")
     AppointmentResponse attendance(@PathVariable long id, @Valid @RequestBody AppointmentRequests.Attendance req,
@@ -66,6 +74,7 @@ class AppointmentController {
         return view(service.recordAttendance(id, req.outcome(), CurrentUser.from(jwt)));
     }
 
+    @Operation(summary = "Agenda del día de un profesional")
     @GetMapping("/api/v1/professionals/{id}/agenda")
     @PreAuthorize("hasAnyRole('PROFESSIONAL', 'ADMIN')")
     List<AppointmentResponse> agenda(@PathVariable long id,

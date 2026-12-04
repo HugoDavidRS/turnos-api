@@ -7,6 +7,8 @@ import io.github.hugodavidrs.turnos.availability.AvailabilityService;
 import io.github.hugodavidrs.turnos.common.NotFoundException;
 import io.github.hugodavidrs.turnos.common.PageResponse;
 import io.github.hugodavidrs.turnos.common.TurnosProperties;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
 import org.springframework.data.web.PageableDefault;
@@ -19,6 +21,7 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 @RestController
+@Tag(name = "Profesionales", description = "Consulta pública de profesionales y huecos libres")
 @RequestMapping("/api/v1/professionals")
 class ProfessionalController {
 
@@ -33,12 +36,14 @@ class ProfessionalController {
         this.props = props;
     }
 
+    @Operation(summary = "Listar profesionales activos")
     @GetMapping
     PageResponse<ProfessionalResponse> list(@RequestParam(required = false) String specialty,
             @PageableDefault(size = 20, sort = "fullName", direction = Sort.Direction.ASC) Pageable pageable) {
         return PageResponse.of(professionals.search(specialty, pageable), ProfessionalResponse::summary);
     }
 
+    @Operation(summary = "Ver un profesional con su horario")
     @GetMapping("/{id}")
     @Transactional(readOnly = true)
     ProfessionalResponse get(@PathVariable long id) {
@@ -48,6 +53,7 @@ class ProfessionalController {
                 .orElseThrow(() -> new NotFoundException("Profesional", id));
     }
 
+    @Operation(summary = "Huecos libres de un día")
     @GetMapping("/{id}/availability")
     AvailabilityResponse availability(@PathVariable long id,
             @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate date) {
