@@ -38,6 +38,10 @@ turnos:
   zone: America/Mexico_City
   min-notice: 1h
   max-days-ahead: 60
+  jwt:
+    # Obligatorio y de al menos 32 bytes. Nunca lo escribas aquí: usa la variable JWT_SECRET.
+    secret: ${JWT_SECRET:}
+    ttl: 2h
 
 ---
 # Perfil "demo": carga profesionales, horarios y usuarios de ejemplo.

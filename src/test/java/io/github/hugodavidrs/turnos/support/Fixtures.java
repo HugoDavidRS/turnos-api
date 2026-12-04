@@ -5,12 +5,14 @@ import java.time.LocalTime;
 import java.util.List;
 import java.util.UUID;
 
+import io.github.hugodavidrs.turnos.auth.TokenService;
 import io.github.hugodavidrs.turnos.professional.Professional;
 import io.github.hugodavidrs.turnos.professional.ProfessionalRepository;
 import io.github.hugodavidrs.turnos.professional.WorkingHours;
 import io.github.hugodavidrs.turnos.user.Role;
 import io.github.hugodavidrs.turnos.user.User;
 import io.github.hugodavidrs.turnos.user.UserRepository;
+import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.boot.test.context.TestComponent;
 
 /** Crea datos de prueba con correos únicos para que las pruebas no dependan unas de otras. */
@@ -19,10 +21,19 @@ public class Fixtures {
 
     private final UserRepository users;
     private final ProfessionalRepository professionals;
+    /** Opcional: los tests de solo JPA (@DataJpaTest) no cargan la capa de seguridad. */
+    private final ObjectProvider<TokenService> tokens;
 
-    public Fixtures(UserRepository users, ProfessionalRepository professionals) {
+    public Fixtures(UserRepository users, ProfessionalRepository professionals,
+            ObjectProvider<TokenService> tokens) {
         this.users = users;
         this.professionals = professionals;
+        this.tokens = tokens;
+    }
+
+    /** Encabezado Authorization listo para usar en MockMvc. */
+    public String bearer(User user) {
+        return "Bearer " + tokens.getObject().issue(user).accessToken();
     }
 
     public User user(Role role) {

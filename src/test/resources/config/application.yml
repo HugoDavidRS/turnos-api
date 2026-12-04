@@ -1,0 +1,4 @@
+# Solo para pruebas. Spring carga este archivo además de src/main/resources/application.yml.
+turnos:
+  jwt:
+    secret: clave-de-pruebas-que-no-se-usa-en-produccion-0123456789
