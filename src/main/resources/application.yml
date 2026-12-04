@@ -21,6 +21,12 @@ spring:
   jackson:
     default-property-inclusion: non_null
 
+springdoc:
+  swagger-ui:
+    operations-sorter: method
+    tags-sorter: alpha
+  default-produces-media-type: application/json
+
 server:
   shutdown: graceful
 
