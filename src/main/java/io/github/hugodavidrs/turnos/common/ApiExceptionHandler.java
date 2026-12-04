@@ -4,6 +4,7 @@ import java.net.URI;
 
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.dao.OptimisticLockingFailureException;
+import org.springframework.dao.PessimisticLockingFailureException;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ProblemDetail;
@@ -45,6 +46,17 @@ public class ApiExceptionHandler extends ResponseEntityExceptionHandler {
     ProblemDetail optimisticLock(OptimisticLockingFailureException ex) {
         return problem(HttpStatus.CONFLICT, "modificacion-concurrente", "Conflicto",
                 "Alguien más modificó este recurso; vuelve a consultarlo e inténtalo de nuevo");
+    }
+
+    /**
+     * La base abortó la operación por un candado (deadlock 40P01 o tiempo de espera agotado).
+     * Es un choque momentáneo entre peticiones simultáneas: se responde 409 y se puede reintentar.
+     */
+    @ExceptionHandler(PessimisticLockingFailureException.class)
+    ProblemDetail pessimisticLock(PessimisticLockingFailureException ex) {
+        logger.warn("Operación abortada por un candado de la base", ex);
+        return problem(HttpStatus.CONFLICT, "conflicto-concurrente", "Conflicto",
+                "Otra petición estaba usando los mismos datos; inténtalo de nuevo");
     }
 
     /** Una restricción de la base que el código no tradujo antes. No se filtra el SQL al cliente. */

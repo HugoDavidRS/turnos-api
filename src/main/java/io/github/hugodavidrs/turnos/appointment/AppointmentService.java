@@ -44,14 +44,16 @@ public class AppointmentService {
     }
 
     /**
-     * Reserva un hueco. La comprobación previa da mensajes claros; la restricción EXCLUDE de la
-     * base es la que garantiza que dos reservas simultáneas no se queden con el mismo horario.
+     * Reserva un hueco. Las reservas del mismo profesional se serializan con un candado de la base
+     * ({@link AppointmentRepository#lockBookingsOf}); la comprobación previa da mensajes claros y la
+     * restricción EXCLUDE sigue siendo la garantía final de que no haya empalmes.
      */
     @Transactional
     public Appointment book(AppointmentRequests.Book req, CurrentUser who) {
         Professional professional = professionals.findWithHoursById(req.professionalId())
                 .filter(Professional::isActive)
                 .orElseThrow(() -> new NotFoundException("Profesional", req.professionalId()));
+        appointments.lockBookingsOf(professional.getId());
         Instant start = req.start().toInstant();
         LocalDate date = start.atZone(props.zone()).toLocalDate();
 
