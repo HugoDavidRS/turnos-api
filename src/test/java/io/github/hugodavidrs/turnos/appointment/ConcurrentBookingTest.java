@@ -25,7 +25,8 @@ import org.springframework.context.annotation.Import;
 /**
  * Varios pacientes piden el mismo hueco en el mismo instante. Todos pasan la comprobación previa
  * (el hueco se ve libre), así que quien decide es la restricción EXCLUDE de PostgreSQL:
- * exactamente una reserva gana y las demás reciben "horario-ocupado".
+ * exactamente una reserva gana y las demás reciben "horario-ocupado". Antes del candado por
+ * profesional, a veces PostgreSQL abortaba una inserción con un deadlock y salía un 500.
  */
 @SpringBootTest
 @Import({TestcontainersConfig.class, Fixtures.class})
@@ -42,7 +43,7 @@ class ConcurrentBookingTest {
     @Autowired
     Fixtures fixtures;
 
-    @RepeatedTest(3)
+    @RepeatedTest(10)
     void soloUnaReservaGanaElMismoHueco() throws Exception {
         Professional professional = fixtures.professional();
         var request = new AppointmentRequests.Book(professional.getId(),

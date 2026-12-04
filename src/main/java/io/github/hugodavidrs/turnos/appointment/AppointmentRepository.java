@@ -12,6 +12,16 @@ import org.springframework.data.jpa.repository.Query;
 
 public interface AppointmentRepository extends JpaRepository<Appointment, Long> {
 
+    /**
+     * Candado de PostgreSQL por profesional que dura hasta el fin de la transacción. Las reservas
+     * para el mismo profesional se hacen en fila: la segunda espera, ve la cita ya guardada y recibe
+     * "horario-ocupado". Sin él, varias inserciones simultáneas compiten en la restricción EXCLUDE y
+     * PostgreSQL puede abortar una con un deadlock (40P01).
+     */
+    @Query(value = "select count(*) from pg_advisory_xact_lock(hashtext('turnos.reservas'), cast(:professionalId as int))",
+            nativeQuery = true)
+    long lockBookingsOf(Long professionalId);
+
     /** Citas que ocupan horario (no canceladas) y se cruzan con [from, to). */
     @Query("""
             select a from Appointment a

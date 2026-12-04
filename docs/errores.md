@@ -26,6 +26,7 @@ trae un `code` estable para que el cliente decida qué hacer sin leer el texto.
 | <a id="paciente-ocupado"></a>`paciente-ocupado` | 409 | El paciente ya tiene otra cita que se cruza. | Cancelar la otra o elegir otra hora. |
 | <a id="cita-no-activa"></a>`cita-no-activa` | 409 | La cita ya fue cancelada o atendida. | — |
 | <a id="modificacion-concurrente"></a>`modificacion-concurrente` | 409 | Dos personas modificaron la misma cita a la vez. | Volver a consultarla y reintentar. |
+| <a id="conflicto-concurrente"></a>`conflicto-concurrente` | 409 | La base abortó la operación por un candado (por ejemplo, un deadlock entre peticiones simultáneas). | Reintentar. |
 | <a id="conflicto-de-datos"></a>`conflicto-de-datos` | 409 | Otra restricción de la base de datos. | Reportarlo si se repite. |
 | <a id="fecha-pasada"></a>`fecha-pasada` | 422 | Se pidió disponibilidad de un día que ya pasó. | — |
 | <a id="fecha-lejana"></a>`fecha-lejana` | 422 | La fecha supera `turnos.max-days-ahead` (60 días). | — |

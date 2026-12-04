@@ -4,6 +4,14 @@ Todos los cambios relevantes de este proyecto se documentan aquí.
 El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/)
 y el proyecto usa [versionado semántico](https://semver.org/lang/es/).
 
+## [1.0.1] - 2026-12-04
+
+### Corregido
+- Dos o más reservas simultáneas del mismo hueco podían terminar en `500` por un deadlock de
+  PostgreSQL (40P01). Ahora las reservas de un profesional se serializan con
+  `pg_advisory_xact_lock` y quien pierde recibe `409 horario-ocupado`.
+- Cualquier fallo por candado de la base se responde como `409 conflicto-concurrente`.
+
 ## [1.0.0] - 2026-12-04
 
 ### Agregado
@@ -60,6 +68,7 @@ y el proyecto usa [versionado semántico](https://semver.org/lang/es/).
 - Perfil `demo` con profesionales y cuentas de ejemplo.
 - Pruebas con PostgreSQL real vía Testcontainers.
 
+[1.0.1]: https://github.com/HugoDavidRS/turnos-api/releases/tag/v1.0.1
 [1.0.0]: https://github.com/HugoDavidRS/turnos-api/releases/tag/v1.0.0
 [0.3.0]: https://github.com/HugoDavidRS/turnos-api/releases/tag/v0.3.0
 [0.2.0]: https://github.com/HugoDavidRS/turnos-api/releases/tag/v0.2.0
