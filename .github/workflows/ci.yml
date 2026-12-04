@@ -47,3 +47,19 @@ jobs:
             target/site/jacoco/
             target/surefire-reports/
           retention-days: 14
+
+  docker:
+    name: Construir imagen Docker
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+      - uses: docker/setup-buildx-action@v4
+      - name: docker build (sin publicar)
+        uses: docker/build-push-action@v7
+        with:
+          context: .
+          push: false
+          tags: turnos-api:ci
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
