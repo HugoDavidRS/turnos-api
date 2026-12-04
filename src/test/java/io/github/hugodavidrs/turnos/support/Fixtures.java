@@ -47,13 +47,16 @@ public class Fixtures {
     }
 
     public Professional professional(String specialty, int slotMinutes) {
+        return professional(specialty, slotMinutes, LocalTime.of(9, 0), LocalTime.of(13, 0));
+    }
+
+    /** Profesional que atiende de lunes a viernes en el mismo bloque. */
+    public Professional professional(String specialty, int slotMinutes, LocalTime from, LocalTime to) {
         Professional p = new Professional("Dra. Prueba", specialty, slotMinutes, user(Role.PROFESSIONAL));
-        p.replaceWorkingHours(List.of(
-                new WorkingHours(DayOfWeek.MONDAY, LocalTime.of(9, 0), LocalTime.of(13, 0)),
-                new WorkingHours(DayOfWeek.TUESDAY, LocalTime.of(9, 0), LocalTime.of(13, 0)),
-                new WorkingHours(DayOfWeek.WEDNESDAY, LocalTime.of(9, 0), LocalTime.of(13, 0)),
-                new WorkingHours(DayOfWeek.THURSDAY, LocalTime.of(9, 0), LocalTime.of(13, 0)),
-                new WorkingHours(DayOfWeek.FRIDAY, LocalTime.of(9, 0), LocalTime.of(13, 0))));
+        p.replaceWorkingHours(List.of(DayOfWeek.MONDAY, DayOfWeek.TUESDAY, DayOfWeek.WEDNESDAY,
+                DayOfWeek.THURSDAY, DayOfWeek.FRIDAY).stream()
+                .map(day -> new WorkingHours(day, from, to))
+                .toList());
         return professionals.save(p);
     }
 }

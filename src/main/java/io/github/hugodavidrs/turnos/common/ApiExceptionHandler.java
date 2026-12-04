@@ -2,6 +2,8 @@ package io.github.hugodavidrs.turnos.common;
 
 import java.net.URI;
 
+import org.springframework.dao.DataIntegrityViolationException;
+import org.springframework.dao.OptimisticLockingFailureException;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ProblemDetail;
@@ -36,6 +38,21 @@ public class ApiExceptionHandler extends ResponseEntityExceptionHandler {
     @ExceptionHandler(ConflictException.class)
     ProblemDetail conflict(ConflictException ex) {
         return problem(HttpStatus.CONFLICT, ex.code(), "Conflicto", ex.getMessage());
+    }
+
+    /** Dos personas modificaron la misma cita al mismo tiempo (columna version). */
+    @ExceptionHandler(OptimisticLockingFailureException.class)
+    ProblemDetail optimisticLock(OptimisticLockingFailureException ex) {
+        return problem(HttpStatus.CONFLICT, "modificacion-concurrente", "Conflicto",
+                "Alguien más modificó este recurso; vuelve a consultarlo e inténtalo de nuevo");
+    }
+
+    /** Una restricción de la base que el código no tradujo antes. No se filtra el SQL al cliente. */
+    @ExceptionHandler(DataIntegrityViolationException.class)
+    ProblemDetail dataIntegrity(DataIntegrityViolationException ex) {
+        logger.warn("Restricción de base de datos violada", ex);
+        return problem(HttpStatus.CONFLICT, "conflicto-de-datos", "Conflicto",
+                "La operación choca con datos existentes");
     }
 
     @ExceptionHandler(BadCredentialsException.class)

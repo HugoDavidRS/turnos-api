@@ -4,6 +4,20 @@ Todos los cambios relevantes de este proyecto se documentan aquí.
 El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/)
 y el proyecto usa [versionado semántico](https://semver.org/lang/es/).
 
+## [0.3.0] - 2026-12-04
+
+### Agregado
+- Reserva de citas sobre los huecos de `/availability`, con la hora en cualquier desfase.
+- Consulta de citas propias (paginada, filtro por estado) y detalle de una cita.
+- Cancelación con reglas por rol (pacientes con 12 h de anticipación) y registro de
+  asistencia (`COMPLETED` / `NO_SHOW`).
+- Agenda diaria del profesional.
+- OpenAPI 3.1 en `/v3/api-docs` y Swagger UI en `/swagger-ui.html`.
+- Catálogo de errores en `docs/errores.md`.
+
+### Pruebas
+- `ConcurrentBookingTest`: 8 reservas simultáneas del mismo hueco, solo una gana.
+
 ## [0.2.0] - 2026-12-04
 
 ### Agregado
@@ -32,5 +46,6 @@ y el proyecto usa [versionado semántico](https://semver.org/lang/es/).
 - Perfil `demo` con profesionales y cuentas de ejemplo.
 - Pruebas con PostgreSQL real vía Testcontainers.
 
+[0.3.0]: https://github.com/HugoDavidRS/turnos-api/releases/tag/v0.3.0
 [0.2.0]: https://github.com/HugoDavidRS/turnos-api/releases/tag/v0.2.0
 [0.1.0]: https://github.com/HugoDavidRS/turnos-api/releases/tag/v0.1.0

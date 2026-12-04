@@ -58,6 +58,18 @@ public class AvailabilityService {
                 earliest);
     }
 
+    /**
+     * Todos los huecos que el horario permite ese día, ocupados o no. Sirve para distinguir
+     * "ese horario ya lo tomó alguien" (409) de "ese horario no existe" (422).
+     */
+    public List<TimeSlot> scheduledSlots(Professional professional, LocalDate date) {
+        var blocks = professional.hoursOn(date.getDayOfWeek()).stream()
+                .map(h -> new SlotCalculator.Block(h.getStartTime(), h.getEndTime()))
+                .toList();
+        return SlotCalculator.freeSlots(date, props.zone(), blocks, professional.getSlotDuration(), List.of(),
+                Instant.MIN);
+    }
+
     private void checkDateInRange(LocalDate date) {
         LocalDate today = LocalDate.now(clock.withZone(props.zone()));
         if (date.isBefore(today)) {
