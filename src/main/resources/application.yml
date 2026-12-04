@@ -38,3 +38,12 @@ turnos:
   zone: America/Mexico_City
   min-notice: 1h
   max-days-ahead: 60
+
+---
+# Perfil "demo": carga profesionales, horarios y usuarios de ejemplo.
+spring:
+  config:
+    activate:
+      on-profile: demo
+  flyway:
+    locations: classpath:db/migration,classpath:db/demo
