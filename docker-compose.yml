@@ -1,0 +1,36 @@
+# Levanta PostgreSQL y la API con datos de ejemplo:
+#   copy .env.example .env      (Windows)   |   cp .env.example .env
+#   docker compose up --build
+# Swagger UI: http://localhost:8080/swagger-ui.html
+services:
+  db:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_DB: turnos
+      POSTGRES_USER: turnos
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?Define DB_PASSWORD en .env}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U turnos -d turnos"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  api:
+    build: .
+    image: turnos-api:local
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      DB_URL: jdbc:postgresql://db:5432/turnos
+      DB_USER: turnos
+      DB_PASSWORD: ${DB_PASSWORD}
+      JWT_SECRET: ${JWT_SECRET:?Define JWT_SECRET en .env}
+      SPRING_PROFILES_ACTIVE: ${SPRING_PROFILES_ACTIVE:-demo}
+    ports:
+      - "8080:8080"
+
+volumes:
+  pgdata:
