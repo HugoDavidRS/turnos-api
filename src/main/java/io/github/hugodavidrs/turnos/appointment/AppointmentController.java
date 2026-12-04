@@ -8,6 +8,8 @@ import io.github.hugodavidrs.turnos.auth.CurrentUser;
 import io.github.hugodavidrs.turnos.common.PageResponse;
 import io.github.hugodavidrs.turnos.common.TurnosProperties;
 import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.media.Content;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import org.springframework.data.domain.Pageable;
@@ -38,6 +40,11 @@ class AppointmentController {
     }
 
     @Operation(summary = "Reservar un hueco (PATIENT)")
+    @ApiResponse(responseCode = "201", description = "Cita reservada")
+    @ApiResponse(responseCode = "409", description = "horario-ocupado o paciente-ocupado",
+            content = @Content(mediaType = "application/problem+json"))
+    @ApiResponse(responseCode = "422", description = "hueco-invalido o anticipacion-insuficiente",
+            content = @Content(mediaType = "application/problem+json"))
     @PostMapping("/api/v1/appointments")
     @PreAuthorize("hasRole('PATIENT')")
     ResponseEntity<AppointmentResponse> book(@Valid @RequestBody AppointmentRequests.Book req,
