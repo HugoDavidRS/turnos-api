@@ -28,7 +28,7 @@
   <properties>
     <java.version>21</java.version>
     <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
-    <springdoc.version>3.2.1</springdoc.version>
+    <springdoc.version>3.3.0</springdoc.version>
     <jacoco.version>0.8.16</jacoco.version>
     <!-- Cobertura mínima de líneas que exige `mvn verify` (y por lo tanto la CI). -->
     <coverage.minimum>0.80</coverage.minimum>
